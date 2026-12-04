@@ -25,9 +25,9 @@ app = Flask(__name__, static_folder=os.path.join(BASE, "static"))
 DEFAULT_SETTINGS = {
     "provider": "demo", "samples": "3", "depth": "100", "pause_seconds": "1",
     "dataforseo_login": "", "dataforseo_password": "", "serpapi_key": "", "gsc_key_json": "",
-    "browser_headless": "1", "proxy_server": "", "proxy_username": "", "proxy_password": "",
+    "serper_key": "", "browser_headless": "1", "proxy_server": "", "proxy_username": "", "proxy_password": "",
 }
-SECRET_KEYS = {"dataforseo_password", "serpapi_key", "gsc_key_json", "proxy_password"}
+SECRET_KEYS = {"dataforseo_password", "serpapi_key", "gsc_key_json", "proxy_password", "serper_key"}
 
 
 # ----------------------------------------------------------------------------- db
@@ -116,6 +116,10 @@ def make_provider(s, project):
         from browser_serp import BrowserSERP  # noqa: PLC0415
         proxy = {"server": s["proxy_server"], "username": s["proxy_username"], "password": s["proxy_password"]}
         return BrowserSERP(proxy=proxy, headless=s["browser_headless"] == "1", screenshot_dir=SHOTS)
+    if p == "serper":
+        if not s["serper_key"]:
+            raise ValueError("کلید Serper در تنظیمات وارد نشده")
+        return tracker.Serper(s["serper_key"])
     if p == "serpapi":
         if not s["serpapi_key"]:
             raise ValueError("کلید SerpApi در تنظیمات وارد نشده")

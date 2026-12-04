@@ -138,7 +138,46 @@ class SerpApi(Provider):
         return out, raws
 
 
-PROVIDERS = {"dataforseo": DataForSEO, "serpapi": SerpApi}
+class Serper(Provider):
+    """serper.dev — ارزان و سریع. فقط نام canonical لوکیشن (نه مختصات) و فقط دسکتاپ."""
+
+    URL = "https://google.serper.dev/search"
+    FEATURES = {"answerBox": "featured_snippet", "peopleAlsoAsk": "people_also_ask", "topStories": "top_stories",
+                "places": "local_pack", "knowledgeGraph": "knowledge_graph", "videos": "video", "images": "images"}
+
+    def __init__(self, key=None):
+        self.key = key or os.environ["SERPER_KEY"]
+
+    def search(self, keyword, loc, lang, country, device, depth):
+        if device != "desktop":
+            raise ValueError("Serper نسخه موبایل را پشتیبانی نمی‌کند؛ در پروژه فقط «دسکتاپ» را انتخاب کنید")
+        if not loc.get("name"):
+            raise ValueError("Serper مختصات قبول نمی‌کند؛ لوکیشن را با نام canonical گوگل وارد کنید "
+                             "(مثل Tehran,Tehran Province,Iran)")
+        out, raws, organic_rank = [], [], 0
+        for page in range(1, depth // 10 + 1):
+            body = {"q": keyword, "gl": country, "hl": lang, "location": loc["name"], "page": page, "num": 10}
+            r = requests.post(self.URL, json=body, headers={"X-API-KEY": self.key}, timeout=60)
+            if r.status_code in (401, 403):
+                raise RuntimeError("کلید Serper نامعتبر است یا اعتبار حساب تمام شده")
+            r.raise_for_status()
+            data = r.json()
+            raws.append({k: v for k, v in data.items() if k in ("searchParameters", "organic", "credits")})
+            if page == 1:
+                for k, t in self.FEATURES.items():
+                    if data.get(k):
+                        out.append({"type": t, "organic_rank": None, "absolute_rank": None, "url": ""})
+            organic = data.get("organic") or []
+            for o in organic:
+                organic_rank += 1
+                out.append({"type": "organic", "organic_rank": organic_rank, "absolute_rank": None,
+                            "url": o.get("link", "")})
+            if len(organic) < 10 or organic_rank >= depth:
+                break
+        return out, raws
+
+
+PROVIDERS = {"dataforseo": DataForSEO, "serpapi": SerpApi, "serper": Serper}
 
 
 # ----------------------------------------------------------------------------- storage

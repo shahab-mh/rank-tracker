@@ -199,6 +199,7 @@ code{direction:ltr;unicode-bidi:embed;background:var(--bg);border:1px solid var(
           <option value="browser">مرورگر واقعی Chrome (دقیق‌ترین؛ رتبه همین لحظه + اسکرین‌شات)</option>
           <option value="demo">حالت نمایشی (داده ساختگی، برای تست ظاهر)</option>
           <option value="dataforseo">DataForSEO (مختصات GPS)</option>
+          <option value="serper">Serper.dev (ارزان و سریع؛ فقط دسکتاپ، لوکیشن با نام)</option>
           <option value="serpapi">SerpApi (نام لوکیشن)</option>
         </select></div>
       <div class="field" style="max-width:150px"><label>تعداد تکرار هر جستجو</label><input id="s-samples" type="number" min="1" max="10"></div>
@@ -209,6 +210,7 @@ code{direction:ltr;unicode-bidi:embed;background:var(--bg);border:1px solid var(
       <div class="field"><label>DataForSEO Login</label><input id="s-dfs-login" class="ltr"></div>
       <div class="field"><label>DataForSEO API Password</label><input id="s-dfs-pass" type="password" class="ltr"></div>
       <div class="field"><label>SerpApi Key</label><input id="s-serp" type="password" class="ltr"></div>
+      <div class="field"><label>Serper.dev API Key</label><input id="s-serper" type="password" class="ltr"></div>
     </div>
     <p class="hint">رمزها فقط روی همین کامپیوتر (فایل rank_web.db) ذخیره می‌شوند. اگر خالی بگذارید، مقدار قبلی حفظ می‌شود.</p>
   </div>
@@ -467,6 +469,7 @@ async function loadSettings() {
   $('s-dfs-login').value = settings.dataforseo_login;
   $('s-dfs-pass').placeholder = settings.has_dataforseo_password ? '•••••• (ذخیره شده)' : '';
   $('s-serp').placeholder = settings.has_serpapi_key ? '•••••• (ذخیره شده)' : '';
+  $('s-serper').placeholder = settings.has_serper_key ? '•••••• (ذخیره شده)' : ''; $('s-serper').value = '';
   $('s-dfs-pass').value = $('s-serp').value = $('s-gsc').value = '';
   $('s-proxy-server').value = settings.proxy_server; $('s-proxy-user').value = settings.proxy_username;
   $('s-proxy-pass').value = ''; $('s-proxy-pass').placeholder = settings.has_proxy_password ? '•••••• (ذخیره شده)' : '';
@@ -477,7 +480,7 @@ async function saveSettings() {
   try {
     await api('/api/settings', {method: 'POST', body: {provider: $('s-provider').value, samples: $('s-samples').value,
       depth: $('s-depth').value, pause_seconds: $('s-pause').value, dataforseo_login: $('s-dfs-login').value.trim(),
-      dataforseo_password: $('s-dfs-pass').value.trim(), serpapi_key: $('s-serp').value.trim(), gsc_key_json: $('s-gsc').value.trim(),
+      dataforseo_password: $('s-dfs-pass').value.trim(), serpapi_key: $('s-serp').value.trim(), serper_key: $('s-serper').value.trim(), gsc_key_json: $('s-gsc').value.trim(),
       proxy_server: $('s-proxy-server').value.trim(), proxy_username: $('s-proxy-user').value.trim(),
       proxy_password: $('s-proxy-pass').value.trim(), browser_headless: $('s-headless').checked ? '1' : '0'}});
     toast('تنظیمات ذخیره شد'); loadSettings();
